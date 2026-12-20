@@ -665,6 +665,11 @@ def make_handler(app):
             if not hmac.compare_digest(got.encode(), sess["csrf"].encode()):
                 return self._send(403, {"error": "forbidden"})
 
+            if path == "/api/ai/chat":
+                if app.cfg.data.get("no_password"):
+                    return self._send(403, {"error": "Enable HomeOS password protection first."})
+                import ai_chat
+                return ai_chat.serve(self, body)
             if path == "/api/logout":
                 app.logout(token)
                 gone = "%s=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0" % COOKIE

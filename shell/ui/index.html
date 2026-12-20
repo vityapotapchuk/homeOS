@@ -8,6 +8,7 @@
 <title>HomeOS</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="chat.css">
 </head>
 <body>
 <!-- Icons: Material Symbols (Rounded), Apache License 2.0 - see vendor/MATERIAL-SYMBOLS-LICENSE.txt -->
@@ -360,6 +361,27 @@
   </div>
 </section>
 
+<section class="panel" id="app-ai" hidden aria-label="AI Chat">
+  <header class="panel-head">
+    <button class="round" id="ai-back" aria-label="Back"><svg viewBox="0 0 24 24"><use href="#i-back"/></svg></button>
+    <h1>AI Chat</h1>
+    <button class="btn tonal" id="ai-clear">Clear</button>
+  </header>
+  <div id="ai-box">
+    <details>
+      <summary>Venice Uncensored · 24B</summary>
+      <label>System prompt<textarea id="ai-system" rows="2" maxlength="3000">Ти — Dude. Відповідай мовою користувача.</textarea></label>
+      <label>Temperature <output id="ai-value">0.7</output> <input type="range" id="ai-temp" min="0" max="2" step="0.1" value="0.7"></label>
+      <label>Max tokens <select id="ai-limit"><option>512</option><option selected>1024</option><option>2048</option><option>4096</option></select></label>
+    </details>
+    <div id="ai-log" role="log"></div>
+    <small id="ai-status" role="status"></small>
+    <form id="ai-form">
+      <textarea rows="2" id="ai-text" aria-label="Message" placeholder="Message Dude…" maxlength="8000"></textarea>
+      <button class="btn" id="ai-send">Send</button>
+    </form>
+  </div>
+</section>
 <section class="panel" id="app-radio" hidden aria-label="Radio">
   <header class="panel-head">
     <button class="round" id="radio-back" aria-label="Back"><svg viewBox="0 0 24 24"><use href="#i-back"/></svg></button>
@@ -598,5 +620,6 @@
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script src="app.js"></script>
+<script src="chat.js"></script>
 </body>
 </html>
