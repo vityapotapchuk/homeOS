@@ -651,6 +651,9 @@ class Server:
                         raise ValueError
                 except ValueError:
                     return self._send(400, {"error": "bad json"})
+                if url.path == "/api/ai/chat":
+                    import ai_chat
+                    return ai_chat.serve(self, body)
                 try:
                     res = srv.api_post(url.path, body)
                 except Exception as e:
