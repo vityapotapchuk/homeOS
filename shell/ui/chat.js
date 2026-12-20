@@ -82,3 +82,24 @@
     }
   };
 })();
+
+// Mobile Safari resizes the visual viewport when the keyboard opens.
+(() => {
+  const panel = document.getElementById("app-ai");
+  const viewport = window.visualViewport;
+  if (!viewport || !panel) return;
+  function fitChat() {
+    const open = !panel.hidden;
+    const typing = open && window.innerHeight - viewport.height > 80;
+    document.body.classList.toggle("ai-typing", typing);
+    panel.classList.toggle("ai-keyboard", typing);
+    panel.classList.toggle("ai-short", typing && viewport.height < 260);
+    if (!open) return;
+    panel.style.setProperty("--ai-height", viewport.height + "px");
+    panel.style.setProperty("--ai-top", viewport.offsetTop + "px");
+  }
+  new MutationObserver(fitChat).observe(panel, {attributes:true, attributeFilter:["hidden"]});
+  viewport.addEventListener("resize", fitChat);
+  viewport.addEventListener("scroll", fitChat);
+  fitChat();
+})();
