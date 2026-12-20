@@ -149,10 +149,10 @@ index f9d4bfe..88bb1dd 100644
                  except Exception as e:
 diff --git a/shell/ui/chat.css b/shell/ui/chat.css
 new file mode 100644
-index 0000000..c6b597c
+index 0000000..33a6e3b
 --- /dev/null
 +++ b/shell/ui/chat.css
-@@ -0,0 +1,11 @@
+@@ -0,0 +1,47 @@
 +#ai-box { width:min(100%, 800px); margin:auto; padding:8px 16px 16px; display:flex; flex-direction:column; flex:1; min-height:0; gap:10px; }
 +#ai-box details { background:var(--md-surface-container); padding:12px 16px; border-radius:18px; overflow:auto; max-height:45%; flex-shrink:0; }
 +#ai-box summary { cursor:pointer; color:var(--md-primary); font-weight:600; }
@@ -164,12 +164,48 @@ index 0000000..c6b597c
 +#ai-form { display:flex; gap:8px; align-items:center; }
 +#ai-box textarea { display:block; width:100%; min-width:0; border:1px solid var(--md-outline); border-radius:18px; padding:12px; font:inherit; font-size:16px; resize:none; background:var(--md-surface); color:inherit; user-select:text; }
 +#ai-status { overflow-wrap:anywhere; }
++
++/* Keep the composer inside the visible screen, clear of the floating dock. */
++#app-ai {
++  box-sizing:border-box;
++  top:var(--ai-top, 0px);
++  height:var(--ai-height, 100dvh);
++  bottom:auto;
++  padding-bottom:var(--dock-space, 104px);
++  overflow:hidden;
++}
++#app-ai .panel-head { flex:none; }
++#ai-clear { margin-left:auto; }
++#ai-box { box-sizing:border-box; min-width:0; margin:0 auto; overflow:auto; }
++#ai-log { overscroll-behavior:contain; }
++#ai-form { flex:none; min-width:0; }
++#ai-text { flex:1 1 0%; box-sizing:border-box; }
++#ai-send { flex:none; }
++#ai-status { max-height:3.6em; overflow:auto; flex:none; }
++#ai-status:empty { display:none; }
++#ai-box input, #ai-box select { max-width:100%; }
++@media (max-width:760px), (max-height:520px) {
++  #app-ai .panel-head { padding:6px 12px; gap:8px; min-height:56px; }
++  #app-ai .panel-head h1 { font-size:21px; line-height:1.2; }
++  #app-ai .btn { min-width:0; min-height:44px; height:44px; padding:0 16px; font-size:16px; }
++  #ai-box { gap:8px; padding:4px 12px 12px; }
++  #ai-box details { padding:11px 14px; border-radius:16px; }
++  #ai-form textarea { height:52px; padding:13px 14px; line-height:24px; border-radius:20px; }
++  #ai-log:empty::before { margin:5vh auto; font-size:14px; }
++}
++#app-ai.ai-keyboard { padding-bottom:0; right:0; }
++body.ai-typing #dock { display:none; }
++#app-ai.ai-keyboard #ai-box { padding-bottom:8px; }
++#app-ai.ai-short .panel-head { display:none; }
++#app-ai.ai-short #ai-box details:not([open]) { display:none; }
++#app-ai.ai-short #ai-box details[open] { max-height:100%; }
++#app-ai.ai-short #ai-box:has(details[open]) > :not(details) { display:none; }
 diff --git a/shell/ui/chat.js b/shell/ui/chat.js
 new file mode 100644
-index 0000000..18202dc
+index 0000000..f626104
 --- /dev/null
 +++ b/shell/ui/chat.js
-@@ -0,0 +1,84 @@
+@@ -0,0 +1,105 @@
 +"use strict";
 +(() => {
 +  const log = $("ai-log"), input = $("ai-text"), status = $("ai-status");
@@ -253,6 +289,27 @@ index 0000000..18202dc
 +      if (!$("app-ai").hidden) input.focus();
 +    }
 +  };
++})();
++
++// Mobile Safari resizes the visual viewport when the keyboard opens.
++(() => {
++  const panel = document.getElementById("app-ai");
++  const viewport = window.visualViewport;
++  if (!viewport || !panel) return;
++  function fitChat() {
++    const open = !panel.hidden;
++    const typing = open && window.innerHeight - viewport.height > 80;
++    document.body.classList.toggle("ai-typing", typing);
++    panel.classList.toggle("ai-keyboard", typing);
++    panel.classList.toggle("ai-short", typing && viewport.height < 260);
++    if (!open) return;
++    panel.style.setProperty("--ai-height", viewport.height + "px");
++    panel.style.setProperty("--ai-top", viewport.offsetTop + "px");
++  }
++  new MutationObserver(fitChat).observe(panel, {attributes:true, attributeFilter:["hidden"]});
++  viewport.addEventListener("resize", fitChat);
++  viewport.addEventListener("scroll", fitChat);
++  fitChat();
 +})();
 diff --git a/shell/ui/index.html b/shell/ui/index.html
 index e3c8b7f..9d5abc8 100644
