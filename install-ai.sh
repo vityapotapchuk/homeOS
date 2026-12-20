@@ -147,36 +147,6 @@ index f9d4bfe..88bb1dd 100644
                  try:
                      res = srv.api_post(url.path, body)
                  except Exception as e:
-diff --git a/shell/ui/app.js b/shell/ui/app.js
-index 3659e0c..97728c7 100644
---- a/shell/ui/app.js
-+++ b/shell/ui/app.js
-@@ -992,7 +992,7 @@ function dashSystem() {
- }
- 
- /* the dock: Home, Camera, Apps, Settings. The button of what is open is lit. */
--const DOCK_PANELS = ["app-camera", "settings", "menu", "app-files", "app-monitor", "app-printer", "app-radio", "webview"];
-+const DOCK_PANELS = ["app-camera", "settings", "menu", "app-files", "app-monitor", "app-printer", "app-radio", "app-ai", "webview"];
- function dockActive() {
-   const open = DOCK_PANELS.filter((id) => !$(id).hidden && !$(id).classList.contains("leaving"));
-   const top = open.find((id) => id !== "menu") || open[0];
-@@ -1011,7 +1011,7 @@ function closeEverything() {
-   if (!$("app-monitor").hidden) $("monitor-back").click();
-   if (!$("app-radio").hidden) $("radio-back").click();
-   if (!$("app-printer").hidden) $("printer-back").click();
--  for (const id of ["app-files", "settings"]) if (!$(id).hidden) closePanel($(id));
-+  for (const id of ["app-files", "settings", "app-ai"]) if (!$(id).hidden) closePanel($(id));
-   if (!$("menu").hidden) closeMenu();
-   closeSheets();
- }
-@@ -1897,6 +1897,7 @@ function renderTiles() {
-   const box = $("tiles");
-   box.textContent = "";
-   const apps = [
-+    { name: "AI Chat", icon: "chip", run: () => { $("app-ai").hidden = false; } },
-     { name: "Browser", icon: "globe", run: () => openBrowser("") },
-     { name: "Camera", icon: "camera", run: openCamera },
-     { name: "Files", icon: "folder", run: openFiles },
 diff --git a/shell/ui/chat.css b/shell/ui/chat.css
 new file mode 100644
 index 0000000..c6b597c
@@ -357,6 +327,33 @@ if [[ -e shell/ai_chat.py || -e shell/ui/chat.js || -e shell/ui/chat.css ]]; the
 fi
 (
   cd "$work"
+  # Generate the menu diff from the installed version, including custom panels.
+  python3 - >>change.patch <<'PY'
+import difflib
+import re
+from pathlib import Path
+
+path = 'shell/ui/app.js'
+old = Path(path).read_bytes().decode()
+if '"app-ai"' in old or '"AI Chat"' in old:
+    raise SystemExit('AI Chat already present in app.js')
+
+def insert(source, pattern, extra, label):
+    matches = list(re.finditer(pattern, source))
+    if len(matches) != 1:
+        raise SystemExit('Unsupported app.js layout: ' + label)
+    pos = matches[0].end()
+    return source[:pos] + extra + source[pos:]
+
+new = insert(old, r'\bDOCK_PANELS\s*=\s*\[', '"app-ai", ', 'dock')
+new = insert(new, r'function\s+closeEverything\s*\(\s*\)\s*\{',
+             '\n  if (!$("app-ai").hidden) closePanel($("app-ai"));', 'navigation')
+new = insert(new, r'(?s)function\s+renderTiles\s*\(\s*\)\s*\{(?:(?!\n\}).)*?\b(?:const|let)\s+apps\s*=\s*\[',
+             '\n    { name: "AI Chat", icon: "chip", run: () => { $("app-ai").hidden = false; } },', 'apps')
+print('diff --git a/' + path + ' b/' + path)
+print(''.join(difflib.unified_diff(old.splitlines(True), new.splitlines(True),
+                                   'a/' + path, 'b/' + path)), end='')
+PY
   git apply --check change.patch
   git apply change.patch
   python3 -m py_compile shell/*.py
