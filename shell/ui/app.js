@@ -992,7 +992,7 @@ function dashSystem() {
 }
 
 /* the dock: Home, Camera, Apps, Settings. The button of what is open is lit. */
-const DOCK_PANELS = ["app-camera", "settings", "menu", "app-files", "app-monitor", "app-printer", "app-radio", "webview"];
+const DOCK_PANELS = ["app-camera", "settings", "menu", "app-files", "app-monitor", "app-printer", "app-radio", "app-ai", "webview"];
 function dockActive() {
   const open = DOCK_PANELS.filter((id) => !$(id).hidden && !$(id).classList.contains("leaving"));
   const top = open.find((id) => id !== "menu") || open[0];
@@ -1011,7 +1011,7 @@ function closeEverything() {
   if (!$("app-monitor").hidden) $("monitor-back").click();
   if (!$("app-radio").hidden) $("radio-back").click();
   if (!$("app-printer").hidden) $("printer-back").click();
-  for (const id of ["app-files", "settings"]) if (!$(id).hidden) closePanel($(id));
+  for (const id of ["app-files", "settings", "app-ai"]) if (!$(id).hidden) closePanel($(id));
   if (!$("menu").hidden) closeMenu();
   closeSheets();
 }
@@ -1897,6 +1897,7 @@ function renderTiles() {
   const box = $("tiles");
   box.textContent = "";
   const apps = [
+    { name: "AI Chat", icon: "chip", run: () => { $("app-ai").hidden = false; } },
     { name: "Browser", icon: "globe", run: () => openBrowser("") },
     { name: "Camera", icon: "camera", run: openCamera },
     { name: "Files", icon: "folder", run: openFiles },
