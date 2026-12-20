@@ -1,0 +1,11 @@
+#ai-box { width:min(100%, 800px); margin:auto; padding:8px 16px 16px; display:flex; flex-direction:column; flex:1; min-height:0; gap:10px; }
+#ai-box details { background:var(--md-surface-container); padding:12px 16px; border-radius:18px; overflow:auto; max-height:45%; flex-shrink:0; }
+#ai-box summary { cursor:pointer; color:var(--md-primary); font-weight:600; }
+#ai-box label { display:block; margin-top:10px; }
+#ai-log { overflow:auto; flex:1; min-height:0; }
+#ai-log:empty::before { content:"Messages go to OpenRouter and Venice. History stays in this tab until you clear or reload it."; display:block; margin:8vh auto; max-width:32ch; text-align:center; line-height:1.6; opacity:.75; }
+#ai-log p { width:fit-content; max-width:93%; padding:12px 16px; margin:8px 0; background:var(--md-surface-container); border-radius:20px 20px 20px 4px; white-space:pre-wrap; overflow-wrap:anywhere; user-select:text; line-height:1.5; }
+#ai-log .user { margin-left:auto; background:var(--md-primary-container); color:var(--md-on-primary-container); border-radius:20px 20px 4px; }
+#ai-form { display:flex; gap:8px; align-items:center; }
+#ai-box textarea { display:block; width:100%; min-width:0; border:1px solid var(--md-outline); border-radius:18px; padding:12px; font:inherit; font-size:16px; resize:none; background:var(--md-surface); color:inherit; user-select:text; }
+#ai-status { overflow-wrap:anywhere; }
